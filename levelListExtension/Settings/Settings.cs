@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using IPA.Config.Stores.Attributes;
 using System.Linq;
 
 namespace levelListExtension.Settings
@@ -10,6 +11,8 @@ namespace levelListExtension.Settings
         public virtual bool refresh { get; set; } = true;
         public virtual bool priorityPlaylist { get; set; } = true;
 
+        //dropdown choices for the settings UI, not user data, BSIPA cannot serialize a List<object> without a converter
+        [Ignore]
         public List<object> options = new object[] { "Score Saber", "Beat Leader"}.ToList();
 
         public string listChoice = "Score Saber";
