@@ -170,10 +170,27 @@ namespace levelListExtension
         //how many of the latest scores to fetch when only a new score is expected
         private const int RecentLimit = 8;
 
+        //Steam is shut down during an internal restart, a fetch started right before it has no player id
+        private static bool TryGetSteamId(out ulong steamId)
+        {
+            try
+            {
+                steamId = SteamUser.GetSteamID().m_SteamID;
+                return true;
+            }
+            catch (InvalidOperationException e)
+            {
+                Log.Debug($"Skipping score fetch, Steam is not available: {e.Message}");
+                steamId = 0;
+                return false;
+            }
+        }
+
         //limit 0 fetches every score the player has
         public static async void GetSongStats(int limit, TextMeshProUGUI text = null, bool save = false)
         {
-            string url = $"https://scoresaber.com/api/player/{SteamUser.GetSteamID()}/scores?sort=recent";
+            if (!TryGetSteamId(out ulong steamId)) return;
+            string url = $"https://scoresaber.com/api/player/{steamId}/scores?sort=recent";
             if (limit <= 0) limit = int.MaxValue;
             int pageSize = Math.Min(PageSize, limit);
             int loaded = 0;
@@ -224,7 +241,8 @@ namespace levelListExtension
         //limit 0 fetches every score the player has
         public static async void GetSongStatsBl(int limit, TextMeshProUGUI text = null, bool save = false)
         {
-            string url = $"https://api.beatleader.com/player/{SteamUser.GetSteamID()}/scores?sortBy=date";
+            if (!TryGetSteamId(out ulong steamId)) return;
+            string url = $"https://api.beatleader.com/player/{steamId}/scores?sortBy=date";
             if (limit <= 0) limit = int.MaxValue;
             int pageSize = Math.Min(PageSize, limit);
             int loaded = 0;
