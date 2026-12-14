@@ -63,14 +63,15 @@ namespace levelListExtension
             if (File.Exists(songFileName)) saved = JsonConvert.DeserializeObject<Dictionary<string, PlayerScore>>(File.ReadAllText(songFileName));
             LevelList.plScore = saved ?? new Dictionary<string, PlayerScore>();
 
-            PlaylistManager.Utilities.Events.playlistSelected += onPlaylistSelected;
-            BSEvents.levelPackSelected += OnLevelPackSelected;
+            //playlist difficulties are optional, the playlist types only load when the library is installed
+            if (IPA.Loader.PluginManager.GetPluginFromId("BeatSaberPlaylistsLib") != null) BSEvents.levelPackSelected += OnLevelPackSelected;
         }
 
         //playlistDiff only applies to the playlist it was loaded from
         private void OnLevelPackSelected(LevelSelectionNavigationController controller, BeatmapLevelPack pack)
         {
-            if (!(pack is PlaylistLevelPack)) playlistDiff.Clear();
+            if (pack is PlaylistLevelPack playlistPack) onPlaylistSelected(playlistPack.playlist, BeatSaberPlaylistsLib.PlaylistManager.DefaultManager.GetManagerForPlaylist(playlistPack.playlist));
+            else playlistDiff.Clear();
         }
 
         [OnExit]
